@@ -1,0 +1,713 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\aut}{\operatorname{aut}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\corank}{\operatorname{corank}}
+\newcommand{\tbip}{t_{\mathrm{bip}}}
+
+\title{Exact Inducibility and Stability for Two Split-Quasirandom\\
+6-Vertex Graphs via Algebraic Flag Algebra Certification}
+
+\author{Zihan Yin\thanks{University of Electronic Science and Technology of China, Chengdu 611731, China. Email: \texttt{2024080910001@std.uestc.edu.cn}.}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact inducibility constants and asymptotic extremal structures of the two 6-vertex graphs
+$F_{11} \cong (K_3 + e) \sqcup \overline{K}_2$ and $F_{57} \cong (K_4 + e) \sqcup K_1$, resolving Conjectures~4.2 and~4.9 of Bodn{\'a}r, Gao, Le{\'o}n, Liu, Pikhurko, and Sun (2026).
+In both cases, the inducibility constant is a degree-5 algebraic number attained by a two-part split-quasirandom graphon $W(\beta,\alpha)$ consisting of a clique part $V_0$ of measure $\beta$, an independent set $V_1$ of measure $1-\beta$, and uniform bipartite edge density $\alpha \in (0,1)$ between $V_0$ and $V_1$.
+Whereas floating-point flag algebra rounding previously failed on these degree-5 instances, we construct strictly interior $N=7$ certificates over $\QQ(\alpha)$ by combining exact forced-kernel reduction, redundancy removal of the three stationary split-graph equalities, a maximum-margin reduced semidefinite program, and sparse exact linear projection onto 161 pivot coordinates.
+Every reduced positive semidefinite block in both certificates is strictly positive definite and every non-split 7-vertex graph has strictly positive slack.
+Exploiting these two properties together with the induced removal lemma for $\{2K_2, C_4, C_5\}$, the exact co-rank~$2$ of the $1$-vertex type, and a singular-value rigidity argument via $K_4 - e$, we prove that $W(\beta,\alpha)$ is the unique extremal graphon up to weak isomorphism, establish global structural stability, and prove that every sufficiently large exact $n$-vertex maximizer admits a vertex partition $V_0 \sqcup V_1$ in which $V_0$ induces a clique.
+All algebraic identities, interval positive-definiteness checks, and bivariate stability inequalities are certified by standalone zero-trust verification scripts.
+
+\medskip
+\noindent\textbf{Keywords:} Graph inducibility; Flag algebras; Graphons; Split graphs; Extremal graph theory; Algebraic semidefinite certification.
+
+\noindent\textbf{2020 Mathematics Subject Classification:} 05C35, 05C60, 90C22.
+\end{abstract}
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+For graphs $F$ and $G$ with $v(F) = \kappa \le v(G) = n$, let $P(F,G)$ denote the number of $\kappa$-subsets of $V(G)$ inducing a graph isomorphic to $F$, and let $p(F,G) := P(F,G)/\binom{n}{\kappa}$ be the \emph{induced density} of $F$ in $G$.
+The \emph{inducibility problem}, introduced by Pippenger and Golumbic~\cite{PG1975}, asks for the maximum density $p(F,n) := \max\{p(F,G) : v(G) = n\}$ and its limit
+\[
+  \lambda_F := \lim_{n \to \infty} p(F,n),
+\]
+called the \emph{inducibility constant} of $F$.
+Because $\lambda_F = \lambda_{\overline{F}}$, it suffices to study one graph from each complementary pair $\{F,\overline{F}\}$.
+All graphs on at most $3$ vertices are complete partite (or complements thereof), all $4$-vertex graphs except the path $P_4$ have been resolved~\cite{EZL2015}, and $5$-vertex graphs remain open in five non-equivalent cases.
+
+Recently, Bodn{\'a}r, Gao, Le{\'o}n, Liu, Pikhurko, and Sun~\cite{BodnarEtAl2026} carried out a systematic flag algebra study of all $78$ complementary pairs $\{F_i, \overline{F}_i\}$ ($0 \le i \le 77$) on $6$ vertices using \texttt{Flag\-Algebra\-Toolbox}~\cite{Bodnar2026}.
+They determined $\lambda_{F_i}$ exactly in $36$ cases (with $3$ further cases previously known) and formulated $12$ explicit conjectures (Conjectures~4.1--4.12 of~\cite{BodnarEtAl2026}) where the numerical flag algebra upper bound matched a candidate graphon construction to $7$--$10$ decimal places, yet floating-point rounding failed to produce an exact certificate.
+
+Among these $12$ open conjectures, two cases share a remarkably clean combinatorial and algebraic structure at order $N=7$:
+\begin{align*}
+  F_{11} &:= (6, \{01, 03, 05, 15\}) \;\cong\; (K_3 + e) \sqcup \overline{K}_2, \\
+  F_{57} &:= (6, \{01, 03, 04, 05, 14, 15, 45\}) \;\cong\; (K_4 + e) \sqcup K_1.
+\end{align*}
+Here $K_r + e$ denotes the $r$-clique with one pendant edge attached, and $\sqcup$ denotes disjoint union (see Figure~\ref{fig:graphs-graphon}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+  % Panel (a): F_11 = (K_3 + e) u K_2bar
+  \begin{scope}[xshift=0cm]
+    \coordinate (a0) at (0,0.8);
+    \coordinate (a1) at (-0.75,-0.3);
+    \coordinate (a5) at (0.75,-0.3);
+    \coordinate (a3) at (0,1.75);
+    \coordinate (a2) at (1.55,1.2);
+    \coordinate (a4) at (1.55,0.1);
+    \draw[thick] (a0)--(a1)--(a5)--(a0)--(a3);
+    \foreach \p/\lbl/\pos in {a0/0/left, a1/1/left, a5/5/right, a3/3/above, a2/2/right, a4/4/right} {
+      \fill (\p) circle (2.6pt);
+      \node[\pos=2pt] at (\p) {\scriptsize $\lbl$};
+    }
+    \node at (0.45,-1.05) {(a) $F_{11} \cong (K_3 + e) \sqcup \overline{K}_2$};
+  \end{scope}
+
+  % Panel (b): F_57 = (K_4 + e) u K_1
+  \begin{scope}[xshift=4.8cm]
+    \coordinate (b0) at (0,0.95);
+    \coordinate (b1) at (-0.85,0.15);
+    \coordinate (b4) at (0,-0.65);
+    \coordinate (b5) at (0.85,0.15);
+    \coordinate (b3) at (0,1.85);
+    \coordinate (b2) at (1.65,0.6);
+    \draw[thick] (b0)--(b1)--(b4)--(b5)--(b0)--(b4) (b1)--(b5) (b0)--(b3);
+    \foreach \p/\lbl/\pos in {b0/0/left, b1/1/left, b4/4/below, b5/5/right, b3/3/above, b2/2/right} {
+      \fill (\p) circle (2.6pt);
+      \node[\pos=2pt] at (\p) {\scriptsize $\lbl$};
+    }
+    \node at (0.45,-1.05) {(b) $F_{57} \cong (K_4 + e) \sqcup K_1$};
+  \end{scope}
+
+  % Panel (c): Split-quasirandom graphon W(beta, alpha)
+  \begin{scope}[xshift=9.6cm, yshift=-0.55cm]
+    \fill[black!82] (0,1.05) rectangle (1.15,2.2);
+    \fill[black!22] (1.15,1.05) rectangle (2.2,2.2);
+    \fill[black!22] (0,0) rectangle (1.15,1.05);
+    \fill[white] (1.15,0) rectangle (2.2,1.05);
+    \draw[thick] (0,0) rectangle (2.2,2.2);
+    \draw[thick] (1.15,0) -- (1.15,2.2);
+    \draw[thick] (0,1.05) -- (2.2,1.05);
+    \node[white] at (0.575,1.625) {$1$};
+    \node at (1.675,1.625) {$\alpha$};
+    \node at (0.575,0.525) {$\alpha$};
+    \node at (1.675,0.525) {$0$};
+    \node at (0.575,2.42) {\scriptsize $V_0$ ($\beta$)};
+    \node at (1.675,2.42) {\scriptsize $V_1$ ($1-\beta$)};
+    \node at (1.1,-0.5) {(c) Graphon $W(\beta,\alpha)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two target $6$-vertex graphs $F_{11}$ and $F_{57}$ and their unique split-quasirandom extremal graphon template $W(\beta,\alpha)$.}
+\label{fig:graphs-graphon}
+\end{figure}
+For both graphs, the conjectured extremal construction is a two-part \emph{split-quasirandom graphon} $W(\beta,\alpha)$ defined on $[0,1] = V_0 \sqcup V_1$, where $V_0 := [0,\beta)$ has measure $\beta \in (0,1)$, $V_1 := [\beta,1]$ has measure $1-\beta$, and
+\[
+  W(\beta,\alpha)(x,y) :=
+  \begin{cases}
+    1 & \text{if } (x,y) \in V_0 \times V_0,\\
+    \alpha & \text{if } (x,y) \in (V_0 \times V_1) \cup (V_1 \times V_0),\\
+    0 & \text{if } (x,y) \in V_1 \times V_1.
+  \end{cases}
+\]
+Unlike the four quasirandom cases solved in Section~3.3 of~\cite{BodnarEtAl2026}---all of which are balanced bipartite graphons with $\beta = 1/2$ over fields of degree at most $2$ certified at $N=6$---the optimal parameters $(\beta,\alpha)$ for $F_{11}$ and $F_{57}$ are irrational numbers in irreducible degree-$5$ number fields $\QQ(\alpha)$ with unequal part sizes $\beta \neq 1/2$, for which we construct exact certificates at $N=7$.
+
+Our main contribution is to resolve both Conjecture~4.2 ($F_{11}$) and Conjecture~4.9 ($F_{57}$) of~\cite{BodnarEtAl2026} completely, establishing not only the exact inducibility constants but also uniqueness of the extremal graphon, global structural stability, and exact vertex-level structure (including an exact clique part $V_0$) for all sufficiently large extremal graphs.
+
+\begin{theorem}[Resolution of Conjecture~4.2 of~\cite{BodnarEtAl2026}]
+\label{thm:F11}
+Let $F_{11} := (6, \{01, 03, 05, 15\}) \cong (K_3 + e) \sqcup \overline{K}_2$.
+Let $\alpha_{11} \approx 0.12115013822476591246$ be the unique root in $(0.121150, 0.121151)$ of the irreducible polynomial
+\[
+  m_{11}(x) := 54x^5 - 39x^4 + 384x^3 - 312x^2 + 90x - 7,
+\]
+and define
+\[
+  \beta_{11} := \frac{9}{361}\alpha_{11}^4 - \frac{49}{722}\alpha_{11}^3 + \frac{113}{361}\alpha_{11}^2 - \frac{278}{361}\alpha_{11} + \frac{210}{361} \approx 0.49290076624039210926.
+\]
+Then the following hold:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Exact inducibility)} The inducibility constant of $F_{11}$ is
+  \begin{align*}
+    \lambda_{F_{11}}
+    &= -\frac{1762538900422265}{308668025241}\alpha_{11}^4
+       -\frac{26188848008374735}{617336050482}\alpha_{11}^3
+       +\frac{11676184155575045}{308668025241}\alpha_{11}^2 \\
+    &\quad -\frac{2304679050460405}{205778683494}\alpha_{11}
+       +\frac{3253746756658615}{3704016302892}
+     \approx 0.12658311051173355631.
+  \end{align*}
+  \item \textup{(Uniqueness of extremal graphon)} $W_{11} := W(\beta_{11}, \alpha_{11})$ is the unique $F_{11}$-extremal graphon up to weak isomorphism.
+  \item \textup{(Global structural stability)} Every sequence of graphs $(G_n)_{n\in\NN}$ with $v(G_n)\to\infty$ and $p(F_{11},G_n) = \lambda_{F_{11}} - o(1)$ converges in cut distance to $W_{11}$; equivalently, $V(G_n)$ admits a partition $U_0 \sqcup U_1$ with $|U_0| = (\beta_{11} + o(1))v(G_n)$, $e(\overline{G_n}[U_0]) = o(v(G_n)^2)$, $e(G_n[U_1]) = o(v(G_n)^2)$, and $G_n[U_0,U_1]$ $\alpha_{11}$-quasirandom.
+  \item \textup{(Exact extremal graphs)} For every $\varepsilon > 0$ there exists $n_0$ such that every graph $G$ on $n \ge n_0$ vertices attaining $p(F_{11}, G) = p(F_{11}, n)$ admits a partition $V(G) = V_0 \sqcup V_1$ with $|V_0| = (\beta_{11} \pm \varepsilon)n$ such that:
+  \begin{itemize}
+    \item $G[V_0]$ is a clique;
+    \item every vertex $v \in V_0$ has $((1-\beta_{11})\alpha_{11} \pm \varepsilon)n$ neighbours in $V_1$;
+    \item every vertex $v \in V_1$ has $(\beta_{11}\alpha_{11} \pm \varepsilon)n$ neighbours in $V_0$ and at most $\varepsilon n$ neighbours in $V_1$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Resolution of Conjecture~4.9 of~\cite{BodnarEtAl2026}]
+\label{thm:F57}
+Let $F_{57} := (6, \{01, 03, 04, 05, 14, 15, 45\}) \cong (K_4 + e) \sqcup K_1$.
+Let $\alpha_{57} \approx 0.12642524715750795561$ be the unique root in $(0.126425, 0.126426)$ of the irreducible polynomial
+\[
+  m_{57}(x) := 162x^5 - 33x^4 + 248x^3 - 341x^2 + 142x - 13,
+\]
+and define
+\[
+  \beta_{57} := -\frac{27}{1771}\alpha_{57}^4 - \frac{151}{3542}\alpha_{57}^3 - \frac{1607}{10626}\alpha_{57}^2 - \frac{320}{759}\alpha_{57} + \frac{3835}{5313} \approx 0.66600535464008229936.
+\]
+Then the following hold:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Exact inducibility)} The inducibility constant of $F_{57}$ is
+  \begin{align*}
+    \lambda_{F_{57}}
+    &= -\frac{36031628837696693165}{198512458926872706}\alpha_{57}^4
+       +\frac{97077727483421103955}{297768688390309059}\alpha_{57}^3 \\
+    &\quad -\frac{505067184288007657625}{2382149507122472472}\alpha_{57}^2
+       +\frac{4815168475066367665}{85076768111516874}\alpha_{57} \\
+    &\quad -\frac{10122272828133955255}{2382149507122472472}
+     \approx 0.12978727682509348375.
+  \end{align*}
+  \item \textup{(Uniqueness of extremal graphon)} $W_{57} := W(\beta_{57}, \alpha_{57})$ is the unique $F_{57}$-extremal graphon up to weak isomorphism.
+  \item \textup{(Global structural stability)} Every sequence of graphs $(G_n)_{n\in\NN}$ with $v(G_n)\to\infty$ and $p(F_{57},G_n) = \lambda_{F_{57}} - o(1)$ converges in cut distance to $W_{57}$, with the corresponding split-quasirandom partition $U_0 \sqcup U_1$.
+  \item \textup{(Exact extremal graphs)} For every $\varepsilon > 0$ there exists $n_0$ such that every graph $G$ on $n \ge n_0$ vertices attaining $p(F_{57}, G) = p(F_{57}, n)$ admits a partition $V(G) = V_0 \sqcup V_1$ with $|V_0| = (\beta_{57} \pm \varepsilon)n$ such that $G[V_0]$ is a clique, every $v \in V_0$ has $((1-\beta_{57})\alpha_{57} \pm \varepsilon)n$ neighbours in $V_1$, and every $v \in V_1$ has $(\beta_{57}\alpha_{57} \pm \varepsilon)n$ neighbours in $V_0$ and at most $\varepsilon n$ neighbours in $V_1$.
+\end{enumerate}
+\end{theorem}
+
+The proofs of Theorems~\ref{thm:F11} and~\ref{thm:F57} follow a single unified framework.
+On the computational side, we identify why standard double-precision SDP rounding stalls on split-quasirandom graphons: rare unlabelled split $7$-graphs have induced densities as small as $4.12 \times 10^{-9}$ (for $W_{11}$) and $5.65 \times 10^{-9}$ (for $W_{57}$), so unconstrained solvers leave large positive slacks on them, while simultaneously the $164$ split-graph equality constraints have exact rank $161$ due to three linear dependencies arising from density normalization and first-order stationarity in $(\beta,\alpha)$.
+Furthermore, for $F_{11}$ the minimum feasible trace of any exact reduced certificate is approximately $3939$, which induces poor conditioning in standard solvers.
+By projecting onto an exact column-pivoted RREF basis of the forced kernel over $\QQ(\alpha)$, solving a redundancy-free \emph{maximum-margin} reduced SDP, and correcting a $2^{-32}$-dyadic rational matrix on just $161$ well-conditioned pivot entries via exact linear algebra in $\QQ(\alpha)$, we obtain strictly interior certificates with all $39$ reduced blocks strictly positive definite (zero extra kernel) and all $880$ non-split slacks strictly positive.
+
+On the structural side, this sharp zero-slack and co-rank profile yields a remarkably short, conceptual proof of uniqueness and stability that avoids the lengthy case-by-case cherry-counting arguments typically needed for quasirandom graphons.
+Because every non-split $7$-vertex graph has strictly positive slack, any extremal graphon $W'$ has zero density of $\{2K_2, C_4, C_5\}$ and is therefore weakly isomorphic to a split graphon by the induced removal lemma~\cite{AFKS2000} and the F{\"o}ldes--Hammer theorem~\cite{FoldesHammer1977}.
+The exact co-rank~$2$ of the $1$-vertex type $\tau_1$ then forces the rooted $4$-flag profile of almost every vertex in $V_0$ and $V_1$ to coincide with that of $W(\beta,\alpha)$, fixing $|V_0| = \beta$ and all cross-degrees to $\alpha$.
+Finally, expressing $p(K_4 - e, W')$ as an affine function of the bipartite $4$-cycle density $\tbip(C_4, w)$ proves $\tbip(C_4, w) = \alpha^4$, whence singular-value rigidity forces $w = \alpha$ almost everywhere.
+
+%======================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+%======================================================================
+
+We follow standard graphon and flag algebra notation from~\cite{Lovasz2012,Razborov2007,BodnarEtAl2026}.
+Write $[m] := \{0,\dots,m-1\}$.
+A graph $G$ on vertex set $[m]$ is specified as $(m, E(G))$, with complement $\overline{G}$.
+For $F$ on $\kappa$ vertices and $G$ on $n \ge \kappa$ vertices, the induced density $p(F,G)$ and the injective embedding density $t(F,G)$ satisfy
+\begin{equation}
+\label{eq:p-vs-t}
+  p(F,G) = \frac{\kappa!}{|\aut(F)|} t(F,G).
+\end{equation}
+
+\subsection{Graphons, Split Graphs, and Quasirandomness}
+
+A \emph{graphon} is a symmetric measurable function $W : [0,1]^2 \to [0,1]$.
+For a graph $F$ on $[\kappa]$, its induced density in $W$ is
+\[
+  p(F,W) := \frac{\kappa!}{|\aut(F)|} \int_{[0,1]^\kappa}
+    \prod_{ij \in E(F)} W(x_i,x_j) \prod_{ij \notin E(F)} \bigl(1 - W(x_i,x_j)\bigr)\, dx_0\cdots dx_{\kappa-1}.
+\]
+A graphon $W$ is \emph{$F$-extremal} if $p(F,W) = \lambda_F$.
+Two graphons $W, W'$ are \emph{weakly isomorphic} if $p(H,W) = p(H,W')$ for every finite graph $H$, equivalently if their cut distance satisfies $\delta_\square(W, W') = 0$~\cite{BCL2010,Lovasz2012}.
+We denote by $W_G$ the step graphon associated with a finite graph $G$.
+A sequence of bipartite graphs $(G_n[U_0,U_1])$ with $|U_0| = (\beta + o(1))n$ and $|U_1| = (1-\beta + o(1))n$ is \emph{$\alpha$-quasirandom} if for every measurable (or discrete) pair of subsets $S \subseteq U_0$, $T \subseteq U_1$,
+\[
+  \bigl|e(G_n[S,T]) - \alpha |S||T|\bigr| = o(n^2),
+\]
+equivalently if the bipartite graphon induced on $U_0 \times U_1$ converges in cut norm to the constant function $\alpha$~\cite{CGW1989,Lovasz2012}.
+
+A graph $H$ is a \emph{split graph} if $V(H)$ admits a partition $A \sqcup B$ such that $H[A]$ is a clique and $H[B]$ is an independent set.
+We recall two classical results.
+
+\begin{theorem}[F{\"o}ldes--Hammer~\cite{FoldesHammer1977}]
+\label{thm:foldes-hammer}
+A finite graph $H$ is a split graph if and only if $H$ contains no induced copy of $2K_2$, $C_4$, or $C_5$.
+\end{theorem}
+
+\begin{theorem}[Induced Graph Removal Lemma~\cite{AFKS2000}]
+\label{thm:induced-removal}
+For every finite family $\mathcal{H}$ of finite graphs and every $\varepsilon > 0$, there exists $\delta > 0$ such that every graph $G$ on $n$ vertices satisfying $p(H,G) \le \delta$ for all $H \in \mathcal{H}$ can be made $\mathcal{H}$-free (as induced subgraphs) by adding or deleting at most $\varepsilon n^2$ edges.
+\end{theorem}
+
+\subsection{Flag Algebra Certificates}
+
+We recall the exact certificate formulation of Razborov~\cite{Razborov2007} in the form used by~\cite{BodnarEtAl2026}.
+A \emph{type} $\tau$ on $[q]$ is a labelled graph on vertex set $[q]$.
+A \emph{$\tau$-flag} $(F,f)$ consists of a graph $F$ together with an embedding $f : [q] \hookrightarrow V(F)$ of $\tau$ into $F$.
+For $s \ge q$, let $\cF^\tau_s$ denote the set of isomorphism classes of $s$-vertex $\tau$-flags (isomorphisms preserving each labelled root), and let $\cF^0_N$ denote the set of unlabelled $N$-vertex graphs.
+For a $\tau$-flag $(H,h)$ with $v(H) \ge s$, let $\mathbf{v}^{\tau,s}_{(H,h)} \in \RR^{\cF^\tau_s}$ denote the vector of rooted flag densities $p((F,f),(H,h))$.
+
+Fix $N \ge \kappa$ (in our proofs, $N=7$, where $|\cF^0_7| = 1044$).
+Let $\mathcal{T}_N$ be a system of representatives for the unlabelled isomorphism classes of types $\tau$ on $[q]$ with $1 \le q \le N-2$ and $q \equiv N \pmod{2}$.
+For $N=7$, $|\mathcal{T}_7| = 39$: one type for $q=1$ ($s=4$, $d=20$), four types for $q=3$ ($s=5$, $d=72$), and $34$ types for $q=5$ ($s=6$, $d=32$).
+For each $\tau \in \mathcal{T}_N$ with $s := (N+q)/2$ and each $H \in \cF^0_N$, define the symmetric matrix $M^\tau(H) \in \QQ^{\cF^\tau_s \times \cF^\tau_s}$ whose $(F_1, F_2)$-entry is the probability that, for a uniformly random injection $\phi : [q] \hookrightarrow V(H)$ and a uniformly random ordered partition $V(H) \setminus \phi([q]) = A \sqcup B$ with $|A| = |B| = s-q$, the embedding $\phi$ induces $\tau$ (respecting root labels) and simultaneously $(H[\phi([q])\cup A],\phi) \cong F_1$ and $(H[\phi([q])\cup B],\phi) \cong F_2$.
+Note that $M^\tau(H)$ is symmetric because swapping $(A,B)$ is a bijection, and every entry is an integer multiple of $\bigl((N)_q \binom{N-q}{s-q}\bigr)^{-1}$.
+
+A \emph{flag algebra certificate} for $\lambda_F \le u$ consists of symmetric positive semidefinite matrices $X^\tau \in \RR^{\cF^\tau_s \times \cF^\tau_s}$ ($\tau \in \mathcal{T}_N$) such that the slacks
+\begin{equation}
+\label{eq:flag-slack}
+  c_H := u - p(F, H) - \sum_{\tau \in \mathcal{T}_N} \Tr\bigl(X^\tau M^\tau(H)\bigr)
+\end{equation}
+satisfy $c_H \ge 0$ for every $H \in \cF^0_N$.
+Evaluating the averaging identity on any graph $G$ of order $n \to \infty$ (or directly on any graphon $W'$) yields
+\begin{equation}
+\label{eq:flag-identity}
+  u - p(F, W')
+  = \sum_{\tau \in \mathcal{T}_N} \int_{[0,1]^q} \mathbf{1}_{\tau}(W', \mathbf{x}) \,
+    \bigl(\mathbf{v}^{\tau,s}_{(W',\mathbf{x})}\bigr)^{\mathsf{T}} X^\tau \mathbf{v}^{\tau,s}_{(W',\mathbf{x})}\, d\mathbf{x}
+    + \sum_{H \in \cF^0_N} c_H \, p(H, W'),
+\end{equation}
+where $\mathbf{1}_\tau(W',\mathbf{x})$ is the probability that the $q$ vertices $\mathbf{x} \in [0,1]^q$ induce the labelled type $\tau$ in $W'$, and $\mathbf{v}^{\tau,s}_{(W',\mathbf{x})}$ is the conditional vector of rooted $s$-flag densities given that $\mathbf{x}$ induces $\tau$.
+In particular, \eqref{eq:flag-identity} immediately gives $\lambda_F \le u$, and if $W'$ is any $F$-extremal graphon with $p(F,W') = u$, then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $p(H, W') = 0$ for every $H \in \cF^0_N$ with $c_H > 0$;
+  \item for every $\tau \in \mathcal{T}_N$ and almost every $\mathbf{x} \in [0,1]^q$ with $\mathbf{1}_\tau(W',\mathbf{x}) > 0$, we have $\mathbf{v}^{\tau,s}_{(W',\mathbf{x})} \in \ker(X^\tau)$.
+\end{enumerate}
+
+%======================================================================
+\section{Exact Algebraic Certification for \texorpdfstring{$F_{11}$}{F11} and \texorpdfstring{$F_{57}$}{F57}}
+\label{sec:cert}
+%======================================================================
+
+\subsection{Exact Lower Bounds}
+
+For any split-quasirandom graphon $W(\beta,\alpha)$ and any graph $F$ on $6$ vertices, $p(F, W(\beta,\alpha))$ is computed directly from~\eqref{eq:p-vs-t} by summing over all $2^6 = 64$ assignments of $V(F)$ to $\{V_0, V_1\}$ that map cliques to $V_0$ and independent sets to $V_1$.
+For $F_{11} = (K_3+e)\sqcup \overline{K}_2$ ($|\aut(F_{11})| = 4$) and $F_{57} = (K_4+e)\sqcup K_1$ ($|\aut(F_{57})| = 6$), direct summation yields the exact factored polynomials
+\begin{align}
+  p\bigl(F_{11}, W(\beta,\alpha)\bigr) &= 180\,\alpha(1-\alpha)^5 \beta^2 (1-\beta)^3
+    \Bigl(2\alpha^2 + \beta\bigl(1 - 3\alpha + \alpha^2 - \alpha^3\bigr)\Bigr), \label{eq:pF11-ba}\\
+  p\bigl(F_{57}, W(\beta,\alpha)\bigr) &= 120\,\alpha(1-\alpha)^5 \beta^3 (1-\beta)^2
+    \Bigl(3\alpha^3(1-\beta) + \beta(1-\alpha)^2\Bigr). \label{eq:pF57-ba}
+\end{align}
+Setting $\partial_\beta p = \partial_\alpha p = 0$ and eliminating $\beta$ yields the irreducible degree-$5$ polynomials $m_{11}(\alpha) = 0$ and $m_{57}(\alpha) = 0$ together with the polynomial expressions for $\beta_{11}, \beta_{57}$ and $\lambda_{F_{11}}, \lambda_{F_{57}}$ stated in Theorems~\ref{thm:F11} and~\ref{thm:F57}.
+In particular, $\lambda_{F_{11}} \ge p(F_{11}, W_{11})$ and $\lambda_{F_{57}} \ge p(F_{57}, W_{57})$ hold as exact identities in $\QQ(\alpha_{11})$ and $\QQ(\alpha_{57})$ respectively, with $\alpha_i, \beta_i \in (0,1)$ rigorously certified on rational isolating intervals of width $< 2^{-240}$.
+
+\subsection{Exact Forced Kernel Reduction and Rank-161 Split Equalities}
+
+Fix $i \in \{11, 57\}$, write $F = F_i$, $W = W(\beta_i, \alpha_i)$, and $\alpha = \alpha_i$, $\beta = \beta_i$.
+Because $W$ takes values $1$ on $V_0^2$, $0$ on $V_1^2$, and $\alpha \in (0,1)$ on cross-pairs, a graph $H \in \cF^0_7$ satisfies $p(H,W) > 0$ if and only if $H$ is a split graph.
+Out of the $1044$ graphs in $\cF^0_7$, exactly $164$ are split graphs and $880$ are non-split graphs.
+Similarly, among the $39$ types $\tau \in \mathcal{T}_7$, exactly $26$ are split graphs and $13$ are non-split.
+
+For every split type $\tau \in \mathcal{T}_7$ on $[q]$, let $\mathcal{A}(\tau)$ be the set of valid split partitions $A \subseteq [q]$ such that $\tau[A]$ is a clique and $\tau[[q]\setminus A]$ is an independent set.
+Each $A \in \mathcal{A}(\tau)$ determines an exact conditional rooted $s$-flag density vector $\mathbf{v}^{\tau,s}_{(W,A)} \in \QQ(\alpha)^{\cF^\tau_s}$ obtained by placing the roots in $A$ into $V_0$, the roots in $[q]\setminus A$ into $V_1$, and sampling the $s-q$ unlabelled vertices independently from $W$.
+Let $K^\tau \in \QQ(\alpha)^{|\mathcal{A}(\tau)| \times d_\tau}$ be the matrix whose rows are the vectors $\mathbf{v}^{\tau,s}_{(W,A)}$ ($A \in \mathcal{A}(\tau)$).
+By~\eqref{eq:flag-identity} evaluated on $W$, any exact certificate for $\lambda_F \le p(F,W)$ must satisfy:
+\begin{equation}
+\label{eq:forced-conditions}
+  K^\tau X^\tau = 0 \quad (\forall \tau \in \mathcal{T}_7),
+  \qquad\text{and}\qquad
+  c_H = 0 \quad (\forall H \in \cF^0_7 \text{ split}).
+\end{equation}
+
+We enforce~\eqref{eq:forced-conditions} algebraically from the outset.
+For each non-split type $\tau$, we set $B^\tau := I_{d_\tau}$.
+For each of the $26$ split types $\tau$, we compute an exact basis $B^\tau \in \QQ(\alpha)^{d_\tau \times r_\tau}$ of $\ker(K^\tau)$ via column-pivoted reduced row echelon form over $\QQ(\alpha)$ (choosing at each step the pivot with largest real magnitude at $\alpha$ so that $B^\tau$ is sparse and well-conditioned), and verify $K^\tau B^\tau = 0$ identically.
+Across all $39$ blocks, $\sum_\tau d_\tau = 1396$, $\sum_\tau r_\tau = 1312$, giving total forced co-rank $\sum_\tau (d_\tau - r_\tau) = 84$.
+Setting $X^\tau = B^\tau Y^\tau (B^\tau)^{\mathsf{T}}$ with $Y^\tau \in \mathbb{S}^{r_\tau}_+$ reduces the SDP to $25{,}568$ symmetric scalar variables and automatically enforces $\sum_{H \text{ split}} p(H,W) \Tr(X^\tau M^\tau(H)) = 0$.
+
+A crucial structural phenomenon emerges in the $164$ split-graph equality constraints
+\begin{equation}
+\label{eq:split-eqs}
+  \sum_{\tau \in \mathcal{T}_7} \Tr\bigl(Y^\tau (B^\tau)^{\mathsf{T}} M^\tau(H) B^\tau\bigr)
+  = \lambda_F - p(F, H), \qquad H \in \cF^0_7 \text{ split}.
+\end{equation}
+For both $F_{11}$ and $F_{57}$, the $164 \times 25{,}568$ linear operator of~\eqref{eq:split-eqs} has exact rank $161$, with three exact row dependencies corresponding to the weighted combinations $p(H,W)$, $\partial_\beta p(H,W)$, and $\partial_\alpha p(H,W)$.
+Because $(\beta,\alpha)$ is a stationary point of $p(F, W(\beta,\alpha))$, the right-hand side $\lambda_F - p(F,H)$ is orthogonal to all three dependencies, so~\eqref{eq:split-eqs} is consistent and completely equivalent to any $161$ linearly independent rows $S_{\mathrm{ind}} \subseteq \cF^0_7$.
+
+\subsection{Maximum-Margin Reduced SDP and Sparse Exact Projection}
+
+Passing redundant equality rows to an interior-point solver causes KKT singularity, while optimizing $u$ without enforcing~\eqref{eq:split-eqs} allows rare unlabelled split $7$-graphs (whose densities in $W$ drop to $4.12 \times 10^{-9}$ for $W_{11}$ and $5.65 \times 10^{-9}$ for $W_{57}$) to retain large numerical slacks.
+Instead, we fix $u = \lambda_F$ and solve the \emph{maximum-margin reduced SDP}
+\begin{align}
+  \max_{t,\, Y^\tau} \; t \quad \text{subject to}\quad
+  & Y^\tau \succeq t I_{r_\tau} \;\; (\forall \tau \in \mathcal{T}_7), \qquad
+    \sum_{\tau \in \mathcal{T}_7} \Tr(Y^\tau) \le C_{\mathrm{tr}}, \nonumber \\
+  & \sum_{\tau \in \mathcal{T}_7} \Tr\bigl(Y^\tau (B^\tau_{\mathrm{orth}})^{\mathsf{T}} M^\tau(H) B^\tau_{\mathrm{orth}}\bigr) = \lambda_F - p(F,H) \;\; (H \in S_{\mathrm{ind}}), \label{eq:max-margin}\\
+  & \lambda_F - p(F,H) - \sum_{\tau \in \mathcal{T}_7} \Tr\bigl(Y^\tau (B^\tau_{\mathrm{orth}})^{\mathsf{T}} M^\tau(H) B^\tau_{\mathrm{orth}}\bigr) \ge t \;\; (H \text{ non-split}), \nonumber
+\end{align}
+where $B^\tau_{\mathrm{orth}}$ is a $60$-digit Householder-QR orthonormal basis of $\ker(K^\tau)$ and $C_{\mathrm{tr}}$ is a trace bound.
+For $F_{57}$, $C_{\mathrm{tr}} = 500$ immediately yields a large strictly positive margin $t^\star \approx +2.47 \times 10^{-2}$.
+For $F_{11}$, minimizing trace alone reveals that the minimum feasible trace of any exact reduced certificate is approximately $3939$; raising the cap to $C_{\mathrm{tr}} = 50{,}000$ yields a strictly positive margin $t^\star \approx +3.96 \times 10^{-3}$.
+
+Given a strictly interior numerical solution $(Y^\tau_{\mathrm{orth}})$, we convert it into an exact certificate in $\QQ(\alpha)$ in four steps:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Basis transfer}: change coordinates to the exact RREF basis $B^\tau$ via $T^\tau := (B^\tau)^+ B^\tau_{\mathrm{orth}}$ and $\widetilde{Y}^\tau_{\mathrm{float}} := T^\tau Y^\tau_{\mathrm{orth}} (T^\tau)^{\mathsf{T}}$.
+  \item \emph{Dyadic rational initialization}: round all $25{,}568$ upper-triangular entries of $\widetilde{Y}^\tau_{\mathrm{float}}$ to dyadic rationals with denominator $2^{32}$, obtaining $\widetilde{Y}_0 \in \QQ^{25{,}568}$.
+  \item \emph{Sparse $161$-variable exact projection}: using whitened column-pivoted QR on the numerical $161 \times 25{,}568$ operator, select $161$ well-conditioned pivot entries ($\kappa_2 \approx 5795$ for $F_{11}$ and $7429$ for $F_{57}$). Compute the exact residual $r_{\mathrm{split}} \in \QQ(\alpha)^{161}$ of $\widetilde{Y}_0$ and solve the resulting $161 \times 161$ linear system over $\QQ(\alpha)$ exactly via block-triangular decomposition and Dixon $p$-adic lifting. Adding the correction $\Delta y \in \QQ(\alpha)^{161}$ to the $161$ pivot entries yields exact symmetric matrices $\widetilde{Y}^\tau_{\mathrm{exact}}$ with $25{,}407$ dyadic rational entries and only $161$ nontrivial entries in $\QQ(\alpha)$.
+  \item \emph{Exact zero-trust verification}: because $\|\Delta y\|_\infty \le 4 \times 10^{-9}$ is six to seven orders of magnitude smaller than the interior margin, exact positive definiteness and strict non-split slacks are preserved effortlessly.
+\end{enumerate}
+
+\subsection{Independent Zero-Trust Verification}
+
+Both certificates are exported as self-contained JSON files (\nolinkurl{certs/F11_N7_exact.json}, $4.79\text{ MB}$; \nolinkurl{certs/F57_N7_exact.json}, $5.10\text{ MB}$) and verified by a completely independent script \nolinkurl{src/verify_cert.py} sharing zero code with the generator.
+From first principles, \nolinkurl{verify_cert.py} checks:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item external binding to the exact theorem statements for $F_{11}$ and $F_{57}$, irreducibility of $m_i(x)$ over $\QQ$, Sturm root isolation and rational bisection to width $< 2^{-240}$, and strict interval bounds $\alpha_i, \beta_i \in (0,1)$;
+  \item exact equality in $\QQ(\alpha_i)$ between the independently computed construction density $p(F_i, W_i)$ and the claimed upper bound;
+  \item completeness of the $1044$-graph universe $\cF^0_7$ via the exact orbit-size identity $\sum_{H \in \cF^0_7} 7!/|\aut(H)| = 2^{21}$, together with type distinctness and rooted flag distinctness across all $39$ blocks;
+  \item strict positive definiteness of every reduced block $\widetilde{Y}^\tau_{\mathrm{exact}}(\alpha_i)$ and full column rank of every basis $B^\tau(\alpha_i)$ (via $(B^\tau)^{\mathsf{T}} B^\tau \succ 0$) using $90$-digit outward-rounded interval $LDL^{\mathsf{T}}$ factorization in \texttt{mpmath.iv};
+  \item exact polynomial equality $c_H = 0$ in $\QQ(\alpha_i)$ for all $164$ split graphs $H \in \cF^0_7$ (including the three linearly dependent rows) and strict positivity $c_H(\alpha_i) > 0$ via rigorous interval lower bounds for all $880$ non-split graphs.
+\end{enumerate}
+
+Table~\ref{tab:cert-metrics} summarizes the verified metrics.
+Together with Section~3.1, this completes the proof of Part~(1) of Theorems~\ref{thm:F11} and~\ref{thm:F57}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Summary of exact $N=7$ certificates verified independently by \nolinkurl{src/verify_cert.py} and \nolinkurl{src/verify_stability.py}.}
+\label{tab:cert-metrics}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & $F_{11}$ (Conj.~4.2) & $F_{57}$ (Conj.~4.9) \\
+\midrule
+Certificate file size & $4.79\text{ MB}$ & $5.10\text{ MB}$ \\
+Max-margin trace cap $C_{\mathrm{tr}}$ & $50{,}000$ & $500$ \\
+Pivot system condition number $\kappa_2$ & $5{,}795$ & $7{,}429$ \\
+Exact correction norm $\|\Delta y\|_\infty$ & $\le 3.73 \times 10^{-9}$ & $\le 3.17 \times 10^{-9}$ \\
+Min.\ $LDL^{\mathsf{T}}$ pivot across all $39$ blocks & $\ge 9.501 \times 10^{-4}$ & $\ge 1.248 \times 10^{-2}$ \\
+Block~$0$ ($\tau_1$) exact co-rank & $2$ ($r_0=18, d_0=20$) & $2$ ($r_0=18, d_0=20$) \\
+Split $7$-graphs with exact zero slack & $164 / 164$ & $164 / 164$ \\
+Non-split $7$-graphs with positive slack & $880 / 880$ ($\ge 3.959 \times 10^{-3}$) & $880 / 880$ ($\ge 2.472 \times 10^{-2}$) \\
+Remainder gap $\lambda_F - q_F$ outside $U_0 \cup U_1$ & $\ge 3.92 \times 10^{-6}$ & $\ge 9.55 \times 10^{-7}$ \\
+Branch-and-bound boxes (leaf / evaluated) & $188$ / $383$ & $288$ / $582$ \\
+Clique bound $\min_{q \in [0,\alpha+0.005]} d_{F,0}(q)$ & $\ge 4.54 \times 10^{-2}$ & $\ge 7.499 \times 10^{-2}$ \\
+Verification time (cert / stability) & $58.4\text{ s}$ / $0.43\text{ s}$ & $62.3\text{ s}$ / $0.53\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Uniqueness of the Extremal Graphon and Global Stability}
+\label{sec:uniqueness}
+%======================================================================
+
+In this section we prove Parts~(2) and~(3) of Theorems~\ref{thm:F11} and~\ref{thm:F57} simultaneously.
+Fix $F \in \{F_{11}, F_{57}\}$, let $(\beta,\alpha)$ be the corresponding optimal parameters, let $W := W(\beta,\alpha)$, and let $(X^\tau)_{\tau \in \mathcal{T}_7}$ be our certified exact $N=7$ flag algebra certificate for $\lambda_F$.
+
+\begin{proposition}[Split Structure of Extremal Graphons]
+\label{prop:split-graphon}
+Every $F$-extremal graphon $W'$ is weakly isomorphic to a split graphon $W'' : [0,1]^2 \to [0,1]$ for which there exists $x \in (0,1)$ such that $W'' = 1$ almost everywhere on $V_0^2$ and $W'' = 0$ almost everywhere on $V_1^2$, where $V_0 := [0,x)$ and $V_1 := [x,1]$.
+\end{proposition}
+
+\begin{proof}
+Let $W'$ be any $F$-extremal graphon, so $p(F,W') = \lambda_F$.
+Since every non-split $H \in \cF^0_7$ has strictly positive slack $c_H > 0$ in our certificate, \eqref{eq:flag-identity} implies $p(H, W') = 0$ for every non-split $7$-vertex graph $H$.
+Every $7$-vertex graph containing an induced copy of $2K_2$, $C_4$, or $C_5$ is non-split by Theorem~\ref{thm:foldes-hammer}.
+Since each induced copy of $J \in \{2K_2, C_4, C_5\}$ has density equal to a strictly positive linear combination of the densities of $7$-vertex graphs containing $J$, it follows that
+\[
+  p(2K_2, W') = p(C_4, W') = p(C_5, W') = 0.
+\]
+
+Let $G_n \sim \mathbb{G}(n, W')$ be the sequence of $W'$-random graphs~\cite{Lovasz2012}.
+Almost surely, $W_{G_n} \to W'$ in cut distance and $p(J, G_n) \to p(J, W') = 0$ for every $J \in \{2K_2, C_4, C_5\}$.
+By Theorem~\ref{thm:induced-removal}, there exists a sequence of $\{2K_2, C_4, C_5\}$-free graphs $G'_n$ on $V(G_n)$ with $|E(G_n) \triangle E(G'_n)| = o(n^2)$.
+In particular, $\|W_{G_n} - W_{G'_n}\|_\square \le \|W_{G_n} - W_{G'_n}\|_1 = o(1)$, so $W_{G'_n} \to W'$ in cut distance as well.
+
+By Theorem~\ref{thm:foldes-hammer}, each $G'_n$ is a split graph: its vertex set partitions into a clique $A_n$ and an independent set $B_n$.
+Pass to a subsequence along which $x_n := |A_n|/n \to x \in [0,1]$.
+Since $p(F,W') = \lambda_F > 0$ whereas neither the constant-$1$ nor the constant-$0$ graphon contains any induced copy of $F$, we must have $x \in (0,1)$ (otherwise $W_{G'_n}$ would converge in $L^1$ to the constant $0$ or constant $1$ graphon).
+For each $n$ with $0 < |A_n| < n$, let $w_n : [0,1]^2 \to \{0,1\}$ be the bipartite step graphon obtained by rescaling the bipartite adjacency matrix of $G'_n[A_n, B_n]$ to the unit square $[0,1]^2$.
+By bipartite cut-distance compactness (cf.\ Theorem~9.23 of~\cite{Lovasz2012}), after passing to a further subsequence and applying measure-preserving relabellings within $A_n$ and $B_n$ separately, $(w_n)$ converges in cut norm to a measurable function $w : [0,1]^2 \to [0,1]$.
+Let $W'' : [0,1]^2 \to [0,1]$ be the split graphon on $V_0 := [0,x)$ and $V_1 := [x,1]$ defined by $W'' = 1$ on $V_0^2$, $W'' = 0$ on $V_1^2$, and $W''(x u, x + (1-x)v) := w(u,v)$ for $(u,v) \in [0,1]^2$ (extended symmetrically).
+Relabelling the vertices of $G'_n$ so that $A_n$ occupies $[0, x_n)$ and $B_n$ occupies $[x_n, 1]$ in the same order, the resulting step graphons $\widetilde{W}_n$ agree with $1$ on $[0,x_n)^2$ outside the $O(1/n)$-measure diagonal squares of the clique $A_n$, vanish on $[x_n,1]^2$, and converge in cut norm to $W''$ as $x_n \to x$ and $\|w_n - w\|_\square \to 0$.
+Since both $W'$ and $W''$ are cut-distance limits of $(G'_n)$, they are weakly isomorphic by~\cite{BCL2010}.
+\end{proof}
+
+Next, we use the exact co-rank~$2$ of block~$0$, corresponding to the $1$-vertex type $\tau_1 := (1,\emptyset)$ with $s = (7+1)/2 = 4$ and $|\cF^{\tau_1}_4| = 20$.
+For $W = W(\beta,\alpha)$, there are two valid split placements of the single root: $A = \{0\}$ (root in $V_0$) and $A = \emptyset$ (root in $V_1$), yielding the two vectors $\mathbf{v}^{\tau_1,4}_{(W,\{0\})}, \mathbf{v}^{\tau_1,4}_{(W,\emptyset)} \in \QQ(\alpha)^{20}$.
+Both \texttt{src/verify\_cert.py} and \texttt{src/verify\_stability.py} certify that $B^0 \in \QQ(\alpha)^{20\times 18}$ has full column rank~$18$, $\widetilde{Y}^0_{\mathrm{exact}}(\alpha) \succ 0$, and $K^0 B^0 = 0$ identically, while the two separating flags below show $\rk(K^0) = 2$.
+Consequently,
+\begin{equation}
+\label{eq:ker-tau1}
+  \ker(X^{\tau_1}) = \operatorname{span}\bigl\{\mathbf{v}^{\tau_1,4}_{(W,\{0\})},\; \mathbf{v}^{\tau_1,4}_{(W,\emptyset)}\bigr\}.
+\end{equation}
+
+\begin{proposition}[Part Size and Cross-Degree Rigidity]
+\label{prop:part-and-deg}
+Let $W''$ be a split $F$-extremal graphon on $V_0 \sqcup V_1$ as in Proposition~\ref{prop:split-graphon}, with $|V_0| = x \in (0,1)$ and cross-block $w := W''|_{V_0 \times V_1}$.
+Then $x = \beta$, and the relative cross-degrees
+\[
+  d_0(u) := \frac{1}{1-\beta} \int_{V_1} w(u, y)\, dy \quad (u \in V_0),
+  \qquad
+  d_1(v) := \frac{1}{\beta} \int_{V_0} w(z, v)\, dz \quad (v \in V_1)
+\]
+satisfy $d_0(u) = \alpha$ for almost every $u \in V_0$ and $d_1(v) = \alpha$ for almost every $v \in V_1$.
+Moreover, $p(H, W'') = p(H, W)$ for every $4$-vertex graph $H$.
+\end{proposition}
+
+\begin{proof}
+Since $W''$ is $F$-extremal, \eqref{eq:flag-identity} and \eqref{eq:ker-tau1} imply that for almost every $z \in [0,1]$, there exist real scalars $\gamma_0(z), \gamma_1(z)$ with $\gamma_0(z) + \gamma_1(z) = 1$ (since all flag density vectors sum to $1$) such that
+\begin{equation}
+\label{eq:rooted-lincomb}
+  \mathbf{v}^{\tau_1,4}_{(W'', z)} = \gamma_0(z)\, \mathbf{v}^{\tau_1,4}_{(W,\{0\})} + \gamma_1(z)\, \mathbf{v}^{\tau_1,4}_{(W,\emptyset)}.
+\end{equation}
+Consider the two $4$-vertex $\tau_1$-flags (with root vertex $0$):
+\begin{itemize}
+  \item $J_1 := (4, \{12, 13, 23\})$ (the root $0$ is isolated and the three unlabelled vertices form a triangle $K_3$);
+  \item $J_2 := (4, \{01, 02\})$ (the root $0$ is the centre of an induced cherry $K_{1,2}$ plus one isolated vertex $3$).
+\end{itemize}
+
+For almost every $u \in V_0$, $W''(u, y) = 1$ for a.e.\ $y \in V_0$, so any three vertices non-adjacent to $u$ must lie in $V_1$.
+Because $W'' = 0$ a.e.\ on $V_1^2$, no three vertices in $V_1$ can induce a triangle; hence $p(J_1, (W'', u)) = 0$.
+In contrast, $p(J_1, (W, \{0\})) = 0$ while $p(J_1, (W, \emptyset)) = \beta^3(1-\alpha)^3 + 3\beta^2(1-\beta)(1-\alpha)^2\alpha^2 > 0$.
+Evaluating the $J_1$-coordinate of~\eqref{eq:rooted-lincomb} gives $\gamma_1(u) = 0$ and $\gamma_0(u) = 1$, so
+\begin{equation}
+\label{eq:v-V0}
+  \mathbf{v}^{\tau_1,4}_{(W'', u)} = \mathbf{v}^{\tau_1,4}_{(W, \{0\})} \qquad \text{for a.e.\ } u \in V_0.
+\end{equation}
+
+Similarly, for almost every $v \in V_1$, $W''(v, y) = 0$ for a.e.\ $y \in V_1$, so every neighbour of $v$ lies in $V_0$.
+Because $W'' = 1$ a.e.\ on $V_0^2$, any two neighbours of $v$ are adjacent; hence $p(J_2, (W'', v)) = 0$.
+In contrast, $p(J_2, (W, \emptyset)) = 0$ while $p(J_2, (W, \{0\})) \ge 3(1-\beta)^3 \alpha^2(1-\alpha) > 0$.
+Evaluating the $J_2$-coordinate of~\eqref{eq:rooted-lincomb} gives $\gamma_0(v) = 0$ and $\gamma_1(v) = 1$, so
+\begin{equation}
+\label{eq:v-V1}
+  \mathbf{v}^{\tau_1,4}_{(W'', v)} = \mathbf{v}^{\tau_1,4}_{(W, \emptyset)} \qquad \text{for a.e.\ } v \in V_1.
+\end{equation}
+
+Now use~\eqref{eq:v-V0}--\eqref{eq:v-V1} to determine $x$ and the cross-degrees.
+Pick any vertex $u \in V_0$ for which~\eqref{eq:v-V0} holds.
+Forgetting the root label~$0$ in a random $4$-vertex $\tau_1$-flag drawn from $(W'', u)$ leaves three independent uniformly random vertices of $W''$; in particular, the global edge density $p(K_2, W'')$ is a fixed linear combination of the entries of $\mathbf{v}^{\tau_1,4}_{(W'', u)}$ (weighting each $\tau_1$-flag by the fraction of pairs among its three unlabelled vertices that form an edge).
+Since $\mathbf{v}^{\tau_1,4}_{(W'', u)} = \mathbf{v}^{\tau_1,4}_{(W, \{0\})}$, it follows immediately that
+\[
+  p(K_2, W'') = p(K_2, W).
+\]
+On the other hand, reading off the root degree (another fixed linear combination of $4$-flag densities) from~\eqref{eq:v-V0} and~\eqref{eq:v-V1} gives
+\begin{align*}
+  \deg_{W''}(u) &= D_0 := \beta + (1-\beta)\alpha \qquad \text{for a.e.\ } u \in V_0,\\
+  \deg_{W''}(v) &= D_1 := \beta\alpha \qquad\qquad\qquad \text{for a.e.\ } v \in V_1.
+\end{align*}
+Integrating $\deg_{W''}(z)$ over $z \in V_0 \sqcup V_1$ yields $p(K_2, W'') = x D_0 + (1-x) D_1$, whereas $p(K_2, W) = \beta D_0 + (1-\beta) D_1$.
+Subtracting the two identities gives
+\[
+  (x - \beta)(D_0 - D_1) = 0.
+\]
+Since $D_0 - D_1 = \beta(1-\alpha) + (1-\beta)\alpha > 0$ (as $\alpha, \beta \in (0,1)$), we conclude that $x = \beta$.
+
+Substituting $x = \beta$ back into the degree identities immediately gives
+\[
+  d_1(v) = \frac{\deg_{W''}(v)}{\beta} = \alpha \quad (\text{a.e.\ } v \in V_1),
+  \qquad
+  d_0(u) = \frac{\deg_{W''}(u) - \beta}{1-\beta} = \alpha \quad (\text{a.e.\ } u \in V_0).
+\]
+Finally, for every unlabelled $4$-vertex graph $H$, summing the coordinates of $\mathbf{v}^{\tau_1,4}_{(W'',z)}$ over all $\tau_1$-flags whose underlying unlabelled graph is isomorphic to $H$ and integrating over $z \in V_0 \sqcup V_1$ (weighted by $|V_0|=\beta$ and $|V_1|=1-\beta$) gives $p(H, W'') = p(H, W)$.
+\end{proof}
+
+\begin{proposition}[Bipartite Quasirandomness via $K_4 - e$]
+\label{prop:quasirandom}
+Under the hypotheses of Proposition~\ref{prop:part-and-deg}, $w(u,v) = \alpha$ for almost every $(u,v) \in V_0 \times V_1$.
+Consequently, $W'' = W(\beta,\alpha)$ almost everywhere.
+\end{proposition}
+
+\begin{proof}
+Let $D := K_4 - e$ be the $4$-vertex diamond graph (five edges), which has $|\aut(D)| = 4$.
+Let $a, b$ be the two vertices of degree~$3$ in $D$ and $c, d$ the two non-adjacent vertices of degree~$2$.
+Consider all assignments of $(a,b,c,d)$ to $(V_0, V_1)$ that yield a nonzero contribution to $t(D, W'')$:
+\begin{itemize}
+  \item Neither $a$ nor $b$ can lie in $V_1$: if $a \in V_1$, its three neighbours $b,c,d$ would all have to lie in $V_0$ (since $V_1$ is independent), forcing $cd$ to be an edge, a contradiction.
+  \item Not all four vertices can lie in $V_0$, because $cd \notin E(D)$.
+  \item Therefore $a,b \in V_0$, and either:
+    (i) $c,d \in V_1$ (all four cross-edges $ac, ad, bc, bd$ present), contributing
+    \[
+      \beta^2(1-\beta)^2 \, \tbip(C_4, w),
+    \]
+    where
+    \[
+      \tbip(C_4, w) := \frac{1}{\beta^2(1-\beta)^2} \int_{V_0^2 \times V_1^2} w(u_1,v_1)w(u_1,v_2)w(u_2,v_1)w(u_2,v_2)\, du_1\,du_2\,dv_1\,dv_2;
+    \]
+    or (ii) exactly one of $\{c,d\}$ lies in $V_1$ and the other in $V_0$ ($2$ symmetric choices), each contributing
+    \[
+      \beta^3(1-\beta) \cdot \frac{1}{1-\beta}\int_{V_1} d_1(v)^2(1 - d_1(v))\, dv = \beta^3(1-\beta)\alpha^2(1-\alpha),
+    \]
+    by Proposition~\ref{prop:part-and-deg}.
+\end{itemize}
+Multiplying by $4!/|\aut(D)| = 6$ gives the exact identity
+\[
+  p(D, W'') = 6\beta^2(1-\beta)^2 \tbip(C_4, w) + 12\beta^3(1-\beta)\alpha^2(1-\alpha).
+\]
+Since $p(D, W'') = p(D, W)$ by Proposition~\ref{prop:part-and-deg} and $6\beta^2(1-\beta)^2 > 0$, we obtain
+\[
+  \tbip(C_4, w) = \tbip(C_4, \alpha) = \alpha^4.
+\]
+
+Now view $w$ as a compact Hilbert--Schmidt integral operator $T_w : L^2(V_1, \mu_1) \to L^2(V_0, \mu_0)$ with normalized probability measures $\mu_0 := \frac{1}{\beta}\mathrm{Leb}|_{V_0}$ and $\mu_1 := \frac{1}{1-\beta}\mathrm{Leb}|_{V_1}$, and let $\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$ be its singular values.
+By standard spectral theory of Hilbert--Schmidt operators, $\Tr\bigl((T_w^* T_w)^2\bigr) = \sum_{k \ge 1} \sigma_k^4 = \tbip(C_4, w) = \alpha^4$.
+On the other hand, testing $T_w$ on the unit constant functions $\mathbf{1}_{V_1}$ and $\mathbf{1}_{V_0}$ yields
+\[
+  \sigma_1 \ge \langle T_w \mathbf{1}_{V_1}, \mathbf{1}_{V_0} \rangle = \int_{V_0} d_0(u)\, d\mu_0(u) = \alpha.
+\]
+Therefore
+\[
+  \sum_{k \ge 2} \sigma_k^4 = \alpha^4 - \sigma_1^4 \le 0,
+\]
+which forces $\sigma_1 = \alpha$ and $\sigma_k = 0$ for all $k \ge 2$.
+Thus $T_w$ has rank~$1$, and since $T_w \mathbf{1}_{V_1} = \alpha \mathbf{1}_{V_0}$ and $T_w^* \mathbf{1}_{V_0} = \alpha \mathbf{1}_{V_1}$ by Proposition~\ref{prop:part-and-deg}, it follows that $T_w f = \alpha \langle f, \mathbf{1}_{V_1}\rangle \mathbf{1}_{V_0}$ for all $f \in L^2(V_1,\mu_1)$, i.e., $w(u,v) = \alpha$ for almost every $(u,v) \in V_0 \times V_1$.
+\end{proof}
+
+\begin{proof}[Proof of Parts~(2) and~(3) of Theorems~\ref{thm:F11} and~\ref{thm:F57}]
+Part~(2) follows immediately from Propositions~\ref{prop:split-graphon}--\ref{prop:quasirandom}.
+For Part~(3), let $(G_n)_{n\in\NN}$ be any sequence with $v(G_n)\to\infty$ and $p(F,G_n) = \lambda_F - o(1)$.
+By compactness of the graphon space in cut distance~\cite{Lovasz2012}, every subsequence of $(W_{G_n})$ has a further subsequence converging in cut distance to some graphon $W'$, which satisfies $p(F,W') = \lim p(F,G_n) = \lambda_F$ and is therefore weakly isomorphic to $W$ by Part~(2).
+Hence $\delta_\square(G_n, W) \to 0$.
+In particular, the induced removal lemma (Theorem~\ref{thm:induced-removal}) and F{\"o}ldes--Hammer (Theorem~\ref{thm:foldes-hammer}) yield split graphs $G'_n = (U_{0,n} \sqcup U_{1,n})$ with $|E(G_n)\triangle E(G'_n)| = o(v(G_n)^2)$ and $\delta_\square(W_{G'_n}, W) \to 0$.
+Choose measure-preserving alignments realizing $\|W_{G'_n} - W\|_\square = o(1)$, and let $S_0, S_1 \subseteq [0,1]$ be the images of $U_{0,n}, U_{1,n}$ under this alignment while $V_0 = [0,\beta)$ and $V_1 = [\beta, 1]$ are the parts of $W$.
+Testing the cut norm on the square $S_0 \cap V_1$ gives $(1 - 0)\,\mathrm{Leb}(S_0 \cap V_1)^2 + O(1/n) \le \|W_{G'_n} - W\|_\square = o(1)$, and testing on $S_1 \cap V_0$ similarly gives $\mathrm{Leb}(S_1 \cap V_0)^2 \le \|W_{G'_n} - W\|_\square = o(1)$.
+Hence $\mathrm{Leb}(S_0 \triangle V_0) = o(1)$, which immediately gives $|U_{0,n}| = (\beta + o(1))v(G_n)$, $e(\overline{G_n}[U_{0,n}]) = o(v(G_n)^2)$, $e(G_n[U_{1,n}]) = o(v(G_n)^2)$, and $\alpha$-quasirandomness of $G_n[U_{0,n}, U_{1,n}]$.
+\end{proof}
+
+%======================================================================
+\section{Exact Extremal Graphs and the Clique Part}
+\label{sec:exact-extremal}
+%======================================================================
+
+We now prove Part~(4) of Theorems~\ref{thm:F11} and~\ref{thm:F57}, adapting the vertex-cloning and edge-flip strategy of Section~3.3 in~\cite{BodnarEtAl2026} to our asymmetric split-quasirandom setting.
+
+For $F \in \{F_{11}, F_{57}\}$ and a new vertex $u$ attached to the limit graphon $W(\beta,\alpha)$ with neighbourhood measure $x_0 \in [0,\beta]$ inside $V_0$ and $x_1 \in [0, 1-\beta]$ inside $V_1$, let $q_F(x_0, x_1)$ denote the resulting density of induced copies of $F$ containing $u$ (normalized by $\binom{n-1}{5}$, so that a typical vertex in $V_0$ has $(x_0,x_1) = P_0 := (\beta, (1-\beta)\alpha)$ and a typical vertex in $V_1$ has $(x_0,x_1) = P_1 := (\beta\alpha, 0)$).
+Explicitly, $q_F$ is a degree-$5$ bivariate polynomial with coefficients in $\QQ(\alpha)$.
+
+\begin{lemma}[Global Uniqueness of Vertex Optima]
+\label{lem:qF}
+For each $F \in \{F_{11}, F_{57}\}$, we have
+\[
+  q_F(x_0, x_1) \le \lambda_F \qquad \text{for all } (x_0, x_1) \in [0,\beta] \times [0, 1-\beta],
+\]
+with equality if and only if $(x_0, x_1) \in \{P_0, P_1\}$, where $P_0 = (\beta, (1-\beta)\alpha)$ and $P_1 = (\beta\alpha, 0)$.
+\end{lemma}
+
+\begin{proof}
+This is certified rigorously by \texttt{src/verify\_stability.py} without grid approximation.
+First, exact arithmetic in $\QQ(\alpha)$ verifies that $q_F(P_0) = q_F(P_1) = \lambda_F$, $\partial_{x_1} q_F(P_0) = 0$, and $\partial_{x_0} q_F(P_1) = 0$.
+Second, on the explicit boundary boxes $U_0 := [\beta - \delta, \beta] \times [(1-\beta)\alpha - \delta, (1-\beta)\alpha + \delta]$ and $U_1 := [\beta\alpha - \delta, \beta\alpha + \delta] \times [0, \delta]$ with $\delta = 0.005$, $90$-digit outward-rounded interval evaluation certifies that:
+\begin{itemize}
+  \item $\partial_{x_0} q_F > 0$ throughout $U_0$ and $\partial_{x_1 x_1} q_F(\beta, x_1) < 0$ throughout the $x_1$-projection of $U_0$, forcing $P_0$ to be the unique maximum of $q_F$ on $U_0$;
+  \item $\partial_{x_1} q_F < 0$ throughout $U_1$ and $\partial_{x_0 x_0} q_F(x_0, 0) < 0$ throughout the $x_0$-projection of $U_1$, forcing $P_1$ to be the unique maximum of $q_F$ on $U_1$.
+\end{itemize}
+Third, adaptive interval branch-and-bound in centered mean-value form certifies $\lambda_F - q_F > 0$ on every leaf box of a finite covering of $([0,\beta]\times[0,1-\beta]) \setminus (U_0 \cup U_1)$ (using $188$ leaf boxes out of $383$ evaluated boxes with minimum gap $\ge 3.92 \times 10^{-6}$ for $F_{11}$, and $288$ leaf boxes out of $582$ evaluated boxes with minimum gap $\ge 9.55 \times 10^{-7}$ for $F_{57}$).
+\end{proof}
+
+Next, consider two distinct vertices $u, v \in V_0$ in a split-quasirandom graph $G$ whose cross-neighbourhoods in $V_1$ each have size $(\alpha + o(1))|V_1|$ and whose common cross-neighbourhood has relative size
+\[
+  q := \frac{|\Gamma_G(u) \cap \Gamma_G(v) \cap V_1|}{|V_1|} \in [0, \alpha + o(1)],
+\]
+while both $u$ and $v$ are adjacent to all but $o(n)$ vertices of $V_0 \setminus \{u,v\}$.
+Partitioning $V_1$ into the four Venn regions $A = \Gamma_G(u)\cap\Gamma_G(v)\cap V_1$, $B = (\Gamma_G(u)\setminus\Gamma_G(v))\cap V_1$, $C = (\Gamma_G(v)\setminus\Gamma_G(u))\cap V_1$, and $D = V_1 \setminus (\Gamma_G(u)\cup\Gamma_G(v))$ of relative sizes $q$, $\alpha - q$, $\alpha - q$, and $1 - 2\alpha + q$ (times $1-\beta$), the change in the number of induced copies of $F$ when the pair $uv$ is changed from a non-edge to an edge is $\bigl(d_{F,0}(q) + o(1)\bigr)\binom{n}{4}$, where $d_{F,0}(q)$ is a univariate polynomial over $\QQ(\alpha)$ of degree $4$ (for $F_{11}$) or $3$ (for $F_{57}$).
+
+\begin{lemma}[Strict Positivity of Clique Edge Addition]
+\label{lem:dF0}
+For each $F \in \{F_{11}, F_{57}\}$, the polynomial $d_{F,0}(q)$ is strictly positive for all $q \in [0, \alpha + 0.005]$; specifically, $d_{F_{11},0}(q) \ge 0.0454$ and $d_{F_{57},0}(q) \ge 0.07499$ on $[0, \alpha + 0.005]$.
+\end{lemma}
+
+\begin{proof}
+Certified directly in \texttt{src/verify\_stability.py} by subdividing $[0, \alpha + 0.005]$ into $64$ subintervals and verifying strictly positive lower endpoints in $90$-digit outward-rounded interval arithmetic.
+\end{proof}
+
+\begin{proof}[Proof of Part~(4) of Theorems~\ref{thm:F11} and~\ref{thm:F57}]
+Let $G$ be an exact $n$-vertex maximizer ($p(F,G) = p(F,n)$) with $n \to \infty$, and let $V(G) = U_0 \sqcup U_1$ be the partition furnished by Part~(3), with $|U_0| = (\beta + o(1))n$, $e(\overline{G}[U_0]) = o(n^2)$, $e(G[U_1]) = o(n^2)$, and $G[U_0,U_1]$ $\alpha$-quasirandom.
+For each $v \in V(G)$, let $P_v(F,G)$ be the number of induced copies of $F$ containing $v$.
+Since $\frac{1}{n}\sum_v P_v(F,G) = (\lambda_F + o(1))\binom{n-1}{5}$, the standard vertex-cloning argument (replacing a low-contribution vertex by a clone of an average vertex affects at most $\binom{n-1}{4} = O(n^4)$ copies using both vertices) gives
+\[
+  P_v(F,G) \ge (\lambda_F - o(1))\binom{n-1}{5} \qquad \text{for every } v \in V(G).
+\]
+
+Set $x_0(v) := |\Gamma_G(v) \cap U_0|/n$ and $x_1(v) := |\Gamma_G(v) \cap U_1|/n$.
+By the Quasirandom Counting Lemma applied to the Boolean combinations of $U_0, U_1, \Gamma_G(v), \Gamma_{\overline{G}}(v)$ (cf.\ Section~3.3 of~\cite{BodnarEtAl2026}),
+\[
+  P_v(F,G) = \bigl(q_F(x_0(v), x_1(v)) + o(1)\bigr)\binom{n-1}{5}.
+\]
+By Lemma~\ref{lem:qF} and continuity of $q_F$, every vertex $v \in V(G)$ satisfies either $\|(x_0(v), x_1(v)) - P_0\|_\infty = o(1)$ or $\|(x_0(v), x_1(v)) - P_1\|_\infty = o(1)$.
+Because $P_0 = (\beta, (1-\beta)\alpha)$ and $P_1 = (\beta\alpha, 0)$ are separated by $\beta(1-\alpha) > 0.43$, this unambiguously partitions $V(G)$ into $V_0 \sqcup V_1$, where $V_j$ consists of vertices with $(x_0(v), x_1(v))$ close to $P_j$ ($j \in \{0,1\}$).
+Since all but $o(n)$ vertices of $U_0$ have $(\beta - o(1))n$ neighbours in $U_0$ and all but $o(n)$ vertices of $U_1$ have $o(n)$ neighbours in $U_1$, we have $|V_0 \triangle U_0| = |V_1 \triangle U_1| = o(n)$.
+Hence all properties of $(U_0, U_1)$ transfer to $(V_0, V_1)$, and every vertex satisfies the stated degree bounds with respect to $V_0$ and $V_1$.
+
+Finally, suppose for contradiction that $G[V_0]$ contains a non-edge $uv \notin E(G)$ for $n$ sufficiently large.
+Let $G'$ be obtained from $G$ by adding the edge $uv$, and let $q := |\Gamma_G(u)\cap\Gamma_G(v)\cap V_1|/|V_1|$.
+Since both $u$ and $v$ have $(\alpha + o(1))|V_1|$ neighbours in $V_1$, we have $0 \le q \le \alpha + o(1) < \alpha + 0.005$ for large $n$.
+Only $6$-subsets containing both $u$ and $v$ change status, and those using any non-edge inside $V_0 \setminus \{u,v\}$, any edge inside $V_1$, or any non-neighbour of $\{u,v\}$ in $V_0$ contribute $o(n^4)$.
+By the Quasirandom Counting Lemma on $(V_0\setminus\{u,v\}, A, B, C, D)$ and Lemma~\ref{lem:dF0},
+\[
+  P(F, G') - P(F, G) = \bigl(d_{F,0}(q) + o(1)\bigr)\binom{n}{4} > 0
+\]
+for all sufficiently large $n$, contradicting the optimality of $G$.
+Therefore $G[V_0]$ is a clique.
+\end{proof}
+
+\begin{remark}[Edges inside $V_1$]
+\label{rem:V1}
+An analogous edge-addition difference polynomial $d_{F,1}(q)$ governs the asymptotic change $(P(F, G\cup\{uv\}) - P(F, G\setminus\{uv\}))/\binom{n}{4} = d_{F,1}(q) + o(1)$ for a pair $u, v \in V_1$ whose common neighbourhood in $V_0$ has relative size $q \in [0, \alpha]$.
+For typical pairs ($q \approx \alpha^2$), we have $d_{F,1}(q) < 0$ (indeed $d_{F_{11},1}(\alpha_{11}^2) \approx -0.0914 < 0$ and $d_{F_{57},1}(\alpha_{57}^2) \approx -0.0774 < 0$), so deleting such an edge $uv \in E(G[V_1])$ strictly increases $P(F,G)$ for sufficiently large $n$.
+However, \texttt{src/verify\_stability.py} rigorously certifies that at the twin endpoint $q = \alpha$,
+\[
+  d_{F_{11},1}(\alpha_{11}) > 8.26 \times 10^{-3} > 0
+  \qquad\text{and}\qquad
+  d_{F_{57},1}(\alpha_{57}) > 1.59 \times 10^{-3} > 0,
+\]
+meaning that adding the edge $uv$ between near-twin vertices in $V_1$ strictly increases $P(F,G)$ for sufficiently large $n$.
+Thus, unlike $V_0$, a single-edge deletion argument does not immediately rule out edges inside $V_1$; deciding whether large extremal graphs for $F_{11}$ and $F_{57}$ have $G[V_1]$ empty remains an intriguing finite-order question.
+\end{remark}
+
+%======================================================================
+\section{Concluding Remarks and Reproducibility}
+\label{sec:concluding}
+%======================================================================
+
+Our exact certification pipeline---analytical forced-kernel reduction, redundancy-free maximum-margin reduced SDP, and sparse pivot-column projection over $\QQ(\alpha)$---is completely general for split-quasirandom (and more generally step-quasirandom) flag algebra problems over higher-degree algebraic number fields.
+A natural next target in Table~2 of~\cite{BodnarEtAl2026} is Conjecture~4.4 ($F_{20} = (6,\{01,02,04,12,15\})$), which shares the exact same two-part split-quasirandom template over a degree-$5$ number field and for which Table~2 of~\cite{BodnarEtAl2026} reports a matching floating-point upper bound at $N=8$.
+
+\paragraph{Data Availability and Reproducibility.}
+All source code, exact certificates (\nolinkurl{certs/F11_N7_exact.json} and \nolinkurl{certs/F57_N7_exact.json}), SHA-256 checksums, and standalone zero-trust verifiers (\nolinkurl{src/verify_cert.py} and \nolinkurl{src/verify_stability.py}) are archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24902675}{\nolinkurl{10.5281/zenodo.24902675}}.
+Verification requires only Python~3 with \texttt{sympy}, \texttt{mpmath}, and \texttt{networkx} (no SDP solver or SageMath installation).
+Note that \nolinkurl{verify_stability.py} certifies the co-rank~$2$ kernel equation for block~$0$ and the stability polynomials of Lemmas~\ref{lem:qF}--\ref{lem:dF0} assuming the same certificate JSON has first passed \nolinkurl{verify_cert.py}; the complete verification sequence is:
+\begin{verbatim}
+python src/verify_cert.py --expected-case F11 certs/F11_N7_exact.json
+python src/verify_cert.py --expected-case F57 certs/F57_N7_exact.json
+python src/verify_stability.py certs/F11_N7_exact.json certs/F57_N7_exact.json
+\end{verbatim}
+
+\paragraph{Declaration on the use of AI.}
+Large language models were used to assist in literature screening, software engineering of the flag algebra rounding pipeline, independent code auditing, and drafting prose.
+Every mathematical proof, algebraic identity, and certificate claim in this manuscript is independently established by deterministic symbolic and outward-rounded interval-arithmetic verification scripts (\texttt{src/verify\_cert.py} and \texttt{src/verify\_stability.py}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

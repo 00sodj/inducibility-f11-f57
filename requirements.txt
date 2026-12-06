@@ -1,0 +1,10 @@
+# Minimal dependencies for zero-trust verification (verify_cert.py, verify_stability.py)
+sympy>=1.14.0
+mpmath>=1.3.0
+networkx>=3.0
+
+# Optional dependencies only needed to regenerate certificates from scratch (generate_certificates.py)
+numpy>=2.0
+scipy>=1.14
+cvxpy>=1.6
+clarabel>=0.10

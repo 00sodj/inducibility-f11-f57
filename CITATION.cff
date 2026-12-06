@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+title: "Exact Inducibility and Stability for Two Split-Quasirandom 6-Vertex Graphs via Algebraic Flag Algebra Certification"
+message: "If you use these exact algebraic certificates, verification scripts, or flag algebra tools in your research, please cite this archive using the metadata below."
+type: dataset
+version: "1.0.0"
+date-released: "2026-12-07"
+license: MIT
+authors:
+  - family-names: "Yin"
+    given-names: "Zihan"
+    affiliation: "University of Electronic Science and Technology of China"
+    email: "2024080910001@std.uestc.edu.cn"
+repository-code: "https://github.com/00sodj/inducibility-f11-f57"
+doi: "10.5281/zenodo.24902675"
+url: "https://doi.org/10.5281/zenodo.24902675"
+abstract: >-
+  Reproducibility archive containing exact N=7 algebraic flag algebra certificates
+  over irreducible degree-5 number fields, standalone zero-trust verification
+  scripts, pure-Python certificate generation source code, and the LaTeX
+  manuscript resolving Conjectures 4.2 (F_11 = (K_3 + e) u K_2bar) and 4.9
+  (F_57 = (K_4 + e) u K_1) of Bodnar, Gao, Leon, Liu, Pikhurko, and Sun
+  (arXiv:2606.00290v4), including uniqueness of the extremal graphon, global
+  structural stability, and exact clique structure of V_0 in large maximizers.
+keywords:
+  - "Graph inducibility"
+  - "Flag algebras"
+  - "Graphons"
+  - "Split graphs"
+  - "Extremal graph theory"
+  - "Algebraic semidefinite certification"
+  - "Reproducibility"
+  - "MSC 05C35"
+  - "MSC 05C60"
+  - "MSC 90C22"
+preferred-citation:
+  type: article
+  title: "Exact Inducibility and Stability for Two Split-Quasirandom 6-Vertex Graphs via Algebraic Flag Algebra Certification"
+  authors:
+    - family-names: "Yin"
+      given-names: "Zihan"
+      affiliation: "University of Electronic Science and Technology of China"
+  year: 2026
+  journal: "Journal of Combinatorial Theory, Series B (submitted)"
+  doi: "10.5281/zenodo.24902675"
+  notes: "MSC 2020: 05C35, 05C60, 90C22"
